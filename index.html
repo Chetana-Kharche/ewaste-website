@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoTrack — E-Waste Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--g1:#0a2e14;--g2:#155427;--g3:#1e8a3e;--g4:#2ecc6a;--g5:#7eeaa8;--g6:#c5f5da;--g7:#eafaf1;--accent:#f0c930;--accent2:#ff6b35;--bg:#f4faf6;--surface:#ffffff;--surface2:#f0f7f2;--border:#d8edde;--text:#0e1f13;--text2:#4a6655;--text3:#8aaa95;--shadow:0 4px 24px rgba(10,46,20,.09);--shadow-lg:0 12px 48px rgba(10,46,20,.14);--radius:18px;--radius-sm:10px;--nav-h:64px;--tr:all .25s cubic-bezier(.4,0,.2,1)}
+[data-theme="dark"]{--bg:#080f0a;--surface:#0f1f12;--surface2:#162219;--border:#1e3525;--text:#e8f5ec;--text2:#7eaa8a;--text3:#3a5a44;--shadow:0 4px 24px rgba(0,0,0,.4);--shadow-lg:0 12px 48px rgba(0,0,0,.5);--g7:#0f1f12}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--g5);border-radius:10px}
+.page{display:none;animation:pageIn .35s ease both}
+.page.active{display:block}
+#page-login.active{display:flex}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.05)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(-10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pulseBubble{0%,100%{box-shadow:0 0 0 6px rgba(46,204,106,.15)}50%{box-shadow:0 0 0 12px rgba(46,204,106,.06)}}
+@keyframes truckMove{from{left:0}to{left:calc(100% - 28px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* NAV */
+.navbar{display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);padding:0 40px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.nav-logo{width:38px;height:38px;background:linear-gradient(135deg,var(--g3),var(--g4));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 12px rgba(46,204,106,.35)}
+.nav-brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:var(--g1)}
+[data-theme="dark"] .nav-brand-name{color:var(--g5)}
+.nav-center{display:flex;gap:4px}
+.nav-pill{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:var(--tr);border:none;background:transparent;font-family:'Outfit',sans-serif}
+.nav-pill:hover,.nav-pill.anav{background:var(--g7);color:var(--g2)}
+[data-theme="dark"] .nav-pill:hover,[data-theme="dark"] .nav-pill.anav{background:var(--surface2);color:var(--g5)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.theme-toggle{width:42px;height:24px;background:var(--border);border-radius:12px;border:none;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+.theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--surface);border-radius:50%;transition:transform .3s;box-shadow:var(--shadow)}
+[data-theme="dark"] .theme-toggle{background:var(--g3)}
+[data-theme="dark"] .theme-toggle::after{transform:translateX(18px)}
+.notif-btn{width:36px;height:36px;border-radius:9px;background:var(--surface2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;transition:var(--tr)}
+.notif-btn:hover{background:var(--g6)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ff6b35;border-radius:50%;border:2px solid var(--surface)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface2);border-radius:20px;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text)}
+.user-chip .uav{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--g3),var(--g4));display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:800}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border:none;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr);white-space:nowrap}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-lg{padding:13px 28px;font-size:15px}
+.btn-primary{background:linear-gradient(135deg,var(--g2),var(--g3));color:white;box-shadow:0 4px 14px rgba(30,138,62,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,138,62,.4)}
+.btn-primary:disabled{opacity:.5;pointer-events:none}
+.btn-accent{background:var(--accent);color:var(--g1);font-weight:700}
+.btn-accent:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--g7);color:var(--g2);border-color:var(--g5)}
+.btn-danger{background:#fff0ef;color:#d03030;border:1px solid #ffd0cc}
+.btn-danger:hover{background:#ffe0de}
+[data-theme="dark"] .btn-ghost{background:var(--surface2)}
+[data-theme="dark"] .btn-danger{background:#1f0808;color:#ff7070;border-color:#3f1010}
+
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.spinner-dark{border-color:rgba(0,0,0,.15);border-top-color:var(--g3)}
+
+/* FORMS */
+.fg{margin-bottom:18px}
+.fg label{display:block;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);margin-bottom:7px}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 15px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;color:var(--text);background:var(--surface);outline:none;transition:var(--tr);-webkit-appearance:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--g4);box-shadow:0 0 0 3px rgba(46,204,106,.14)}
+.fg .err{font-size:11px;color:#d03030;margin-top:4px;display:none}
+.fg.has-error input,.fg.has-error select{border-color:#d03030}
+.fg.has-error .err{display:block}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.bp{background:#fff8e6;color:#b87a00}.bc{background:#e8faef;color:#1a7a3a}.bpay{background:#eef2ff;color:#3c5db8}.bt{background:#fff3eb;color:#c05a00}
+[data-theme="dark"] .bp{background:#2a1e00;color:#f0c930}[data-theme="dark"] .bc{background:#0a2a14;color:#3ee87a}[data-theme="dark"] .bpay{background:#0e1530;color:#7a9cf0}[data-theme="dark"] .bt{background:#2a0e00;color:#ff8c45}
+
+/* TOAST */
+#toast-area{position:fixed;bottom:28px;right:28px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;color:var(--text);animation:toastIn .3s ease both;pointer-events:all;min-width:260px;border-left:4px solid var(--g4)}
+.toast.error{border-left-color:#d03030}.toast.warn{border-left-color:var(--accent)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border-radius:var(--radius);padding:36px;width:540px;max-width:94vw;box-shadow:var(--shadow-lg);animation:modalIn .25s ease both;border:1px solid var(--border)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.modal-head h3{font-size:20px;color:var(--g1)}
+[data-theme="dark"] .modal-head h3{color:var(--g5)}
+.modal-close{width:30px;height:30px;border-radius:8px;background:var(--surface2);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:var(--tr)}
+.modal-close:hover{background:var(--g6);color:var(--g2)}
+
+/* NOTIF PANEL */
+.notif-panel{position:fixed;top:var(--nav-h);right:0;width:330px;background:var(--surface);border-left:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:0 0 0 var(--radius);box-shadow:var(--shadow-lg);z-index:300;display:none;max-height:calc(100vh - var(--nav-h));overflow-y:auto}
+.notif-panel.open{display:block;animation:modalIn .25s ease}
+.np-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.np-head h4{font-size:14px;font-weight:700}
+.ne{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:background .15s}
+.ne:hover{background:var(--surface2)}.ne:last-child{border-bottom:none}
+.ne-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ne-text{font-size:13px;color:var(--text2);line-height:1.5}
+.ne-time{font-size:11px;color:var(--text3);margin-top:3px}
+.ne-dot{width:7px;height:7px;border-radius:50%;background:var(--g4);flex-shrink:0;margin-top:5px}
+
+/* LOGIN */
+#page-login{background:var(--g1);min-height:100vh;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.l-circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.l-circles span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(46,204,106,.12),transparent 70%);animation:float 8s ease-in-out infinite}
+.l-circles span:nth-child(1){width:600px;height:600px;top:-100px;left:-150px}
+.l-circles span:nth-child(2){width:400px;height:400px;bottom:-80px;right:-80px;animation-delay:-4s}
+.l-circles span:nth-child(3){width:250px;height:250px;top:50%;left:50%;animation-delay:-2s}
+.lcard{display:flex;width:900px;max-width:96vw;min-height:580px;background:var(--surface);border-radius:28px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.45);position:relative;z-index:1}
+.ll{width:46%;padding:52px 44px;background:linear-gradient(155deg,var(--g2) 0%,var(--g1) 100%);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.ll::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(46,204,106,.15);bottom:-80px;left:-80px}
+.ll::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid rgba(46,204,106,.1);top:40px;right:-60px}
+.l-brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.l-brand .ic{width:42px;height:42px;border-radius:12px;background:rgba(46,204,106,.18);border:1px solid rgba(46,204,106,.3);display:flex;align-items:center;justify-content:center;font-size:20px}
+.l-brand span{font-family:'Syne',sans-serif;font-weight:800;color:white;font-size:20px}
+.l-tag{position:relative;z-index:1}
+.l-tag h2{color:white;font-size:28px;font-weight:800;line-height:1.25;margin-bottom:12px}
+.l-tag p{color:rgba(255,255,255,.55);font-size:14px;line-height:1.65}
+.l-feats{display:flex;flex-direction:column;gap:11px;position:relative;z-index:1}
+.l-feat{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:11px 14px}
+.l-feat span{color:rgba(255,255,255,.8);font-size:13px}
+.lr{flex:1;padding:52px 44px;display:flex;flex-direction:column;justify-content:center}
+.lr h3{font-size:28px;font-weight:800;color:var(--g1);margin-bottom:5px}
+[data-theme="dark"] .lr h3{color:var(--g5)}
+.lr .sub{color:var(--text3);font-size:14px;margin-bottom:6px}
+.tab-btns{display:flex;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+.tab-btn{flex:1;padding:8px;border:none;border-radius:7px;background:transparent;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:var(--tr)}
+.tab-btn.active{background:var(--surface);color:var(--g2);box-shadow:var(--shadow)}
+.btn-login{width:100%;padding:13px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--g3),var(--g2));color:white;border:none;border-radius:var(--radius-sm);cursor:pointer;transition:var(--tr);box-shadow:0 4px 18px rgba(30,138,62,.35);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,138,62,.45)}
+.btn-login:disabled{opacity:.6;pointer-events:none}
+
+/* DASHBOARD */
+.dash-hero{background:linear-gradient(120deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);padding:44px 44px 76px;position:relative;overflow:hidden}
+.dash-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%232ecc6a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")}
+.dh-inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
+.dash-hero h1{color:white;font-size:34px;font-weight:800;margin-bottom:6px}
+.dash-hero p{color:rgba(255,255,255,.6);font-size:14px}
+.dh-actions{display:flex;gap:10px;flex-shrink:0}
+.dash-body{background:var(--bg);padding:0 44px 44px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:-46px;position:relative;z-index:10;margin-bottom:28px}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:var(--tr);animation:fadeUp .4s ease both}
+.stat-card:nth-child(1){animation-delay:.05s}.stat-card:nth-child(2){animation-delay:.1s}.stat-card:nth-child(3){animation-delay:.15s}.stat-card:nth-child(4){animation-delay:.2s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.stat-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.stat-trend{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;color:#1a7a3a;background:#e8faef}
+[data-theme="dark"] .stat-trend{background:#0a2a14;color:#3ee87a}
+.stat-card h4{font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:5px}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);letter-spacing:-1px}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px}
+.dash-grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.panel{background:var(--surface);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);border:1px solid var(--border);animation:fadeUp .4s ease .3s both}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-head h3{font-size:15px;font-weight:700;color:var(--text)}
+.qni{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-radius:12px;background:var(--surface2);margin-bottom:9px;cursor:pointer;transition:var(--tr);border:1px solid var(--border)}
+.qni:last-child{margin-bottom:0}
+.qni:hover{background:var(--g7);border-color:var(--g5);transform:translateX(3px)}
+[data-theme="dark"] .qni:hover{background:var(--surface2)}
+.qni-l{display:flex;align-items:center;gap:12px}
+.qni-icon{width:34px;height:34px;border-radius:9px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px}
+.qni-label{font-size:13px;font-weight:600;color:var(--text)}
+.qni-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.act-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none;padding-bottom:0}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-text{font-size:13px;color:var(--text2);line-height:1.5}
+.act-time{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* PAGE HERO */
+.page-hero{background:linear-gradient(110deg,var(--g1),var(--g2));padding:32px 44px;position:relative;overflow:hidden}
+.page-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(46,204,106,.08)}
+.page-hero h1{color:white;font-size:26px;font-weight:800;margin-bottom:4px;position:relative;z-index:1}
+.page-hero p{color:rgba(255,255,255,.55);font-size:13px;position:relative;z-index:1}
+.sec-body{padding:32px 44px;background:var(--bg);min-height:calc(100vh - var(--nav-h) - 96px)}
+
+/* TABLE */
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:9px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px;flex:1;max-width:300px;transition:var(--tr)}
+.search-box:focus-within{border-color:var(--g4);box-shadow:0 0 0 3px rgba(46,204,106,.12)}
+.search-box input{border:none;background:transparent;outline:none;font-family:'Outfit',sans-serif;font-size:13px;color:var(--text);width:100%}
+.search-box span{color:var(--text3);font-size:16px}
+.fchip-row{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:var(--tr);font-family:'Outfit',sans-serif}
+.fchip.act{background:var(--g2);color:white;border-color:var(--g2)}
+.fchip:hover:not(.act){border-color:var(--g4);color:var(--g2)}
+.twrap{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+.thead-row{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 14px;border-bottom:1px solid var(--border)}
+.thead-row h3{font-size:15px;color:var(--text)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:13px 20px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;background:var(--surface2);border-bottom:1px solid var(--border)}
+td{padding:15px 20px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border);transition:background .15s}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--g7)}
+[data-theme="dark"] tbody tr:hover td{background:var(--surface2)}
+.row-id{font-family:'Syne',sans-serif;font-weight:700;color:var(--g3);font-size:13px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state .ei{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+
+/* UPLOAD */
+.ucon{max-width:680px;margin:0 auto}
+.upanel{background:var(--surface);border-radius:var(--radius);padding:38px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.upanel h2{font-size:22px;color:var(--text);margin-bottom:6px}
+.upanel .sub{color:var(--text3);font-size:13px;margin-bottom:28px}
+.psteps{display:flex;align-items:center;margin-bottom:32px}
+.ps{display:flex;align-items:center;gap:8px;flex:1}
+.ps-c{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);flex-shrink:0;transition:var(--tr)}
+.ps-c.act{border-color:var(--g4);color:var(--g3);background:rgba(46,204,106,.1)}
+.ps-c.done{border-color:var(--g3);background:var(--g3);color:white}
+.ps label{font-size:12px;font-weight:600;color:var(--text3)}
+.ps label.act{color:var(--g2)}
+.ps-line{flex:1;height:2px;background:var(--border)}
+.ps-line.done{background:var(--g4)}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:40px;text-align:center;cursor:pointer;transition:var(--tr);margin-bottom:6px;position:relative}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--g4);background:rgba(46,204,106,.04)}
+.drop-icon{font-size:38px;margin-bottom:12px}
+.drop-zone p{font-size:14px;color:var(--text2);margin-bottom:4px}
+.drop-zone p span{color:var(--g3);font-weight:600}
+.drop-zone small{font-size:12px;color:var(--text3)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-preview{display:none;margin-top:12px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.photo-preview img{width:100%;max-height:200px;object-fit:cover;display:block}
+.ccount{font-size:11px;color:var(--text3);text-align:right;margin-top:4px}
+
+/* TRACKING */
+.twrp{max-width:780px;margin:0 auto}
+.tpanel{background:var(--surface);border-radius:var(--radius);padding:34px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:20px}
+.steps-bar{display:flex;align-items:flex-start;justify-content:center;margin-bottom:36px;position:relative}
+.steps-bar::before{content:'';position:absolute;top:20px;left:12%;right:12%;height:3px;background:var(--border);z-index:0}
+.sn{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1;position:relative;z-index:1}
+.sb{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;border:3px solid var(--border);background:var(--surface);color:var(--text3);transition:var(--tr)}
+.sb.done{background:var(--g3);border-color:var(--g3);color:white}
+.sb.now{background:var(--surface);border-color:var(--g4);color:var(--g3);box-shadow:0 0 0 6px rgba(46,204,106,.15);animation:pulseBubble 2s ease infinite}
+.sb.wait{background:var(--surface2);border-color:var(--border)}
+.sl{font-size:11px;font-weight:700;color:var(--text3);text-align:center;line-height:1.3}
+.sl.done{color:var(--g3)}.sl.now{color:var(--g2)}
+.spbar{position:absolute;top:20px;left:12%;z-index:0;height:3px;background:var(--g4);transition:width 1.5s ease}
+.mcard{border-radius:14px;overflow:hidden;border:1px solid var(--border);position:relative;background:linear-gradient(135deg,#e8f5ec,#d0eedd);height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;margin-bottom:20px}
+[data-theme="dark"] .mcard{background:linear-gradient(135deg,#0d2014,#0a1a10)}
+.truck-path{display:flex;align-items:center;width:80%}
+.mnode{width:14px;height:14px;border-radius:50%;background:var(--g3);flex-shrink:0;box-shadow:0 0 0 3px rgba(46,204,106,.3)}
+.mnode.dest{background:var(--accent);box-shadow:0 0 0 3px rgba(240,201,48,.3)}
+.mline{flex:1;height:3px;background:linear-gradient(90deg,var(--g3),var(--g5));position:relative}
+.truck-icon{position:absolute;font-size:22px;animation:truckMove 3s ease-in-out infinite alternate}
+.mcard .mlabel{font-size:13px;font-weight:600;color:var(--g2)}
+[data-theme="dark"] .mcard .mlabel{color:var(--g5)}
+.tmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tmi{background:var(--surface2);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.tmi label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);font-weight:700;display:block;margin-bottom:5px}
+.tmi p{font-size:14px;font-weight:600;color:var(--text)}
+
+/* REPORT */
+.rgrid{display:grid;grid-template-columns:5fr 3fr;gap:20px;margin-bottom:20px}
+.rgrid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cpanel{background:var(--surface);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.cpanel h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.cpanel .sub{font-size:12px;color:var(--text3);margin-bottom:18px}
+.kpi-row{display:flex;flex-direction:column;gap:13px}
+.kpi-item{display:flex;align-items:center;gap:11px}
+.kpi-item label{font-size:12px;color:var(--text2);width:70px;flex-shrink:0}
+.kpi-track{flex:1;height:7px;background:var(--surface2);border-radius:10px;overflow:hidden}
+.kpi-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--g2),var(--g4));transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.kpi-pct{font-size:12px;font-weight:700;color:var(--text);width:30px;text-align:right}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.icard{background:var(--surface2);border-radius:13px;padding:18px;border:1px solid var(--border);text-align:center}
+.icard .ival{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g3)}
+.icard .ilabel{font-size:11px;color:var(--text3);margin-top:4px}
+.pbar-wrap{margin-bottom:16px}
+.pbar-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.pbar-top span{font-size:13px;color:var(--text2)}
+.pbar-top strong{font-size:13px;font-weight:700;color:var(--g3)}
+.pbar{height:8px;background:var(--surface2);border-radius:10px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--g2),var(--g4));transition:width 1.5s ease}
+.pbar-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* RECYCLING */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rc{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);transition:var(--tr);animation:fadeUp .4s ease both}
+.rc:nth-child(1){animation-delay:.05s}.rc:nth-child(2){animation-delay:.1s}.rc:nth-child(3){animation-delay:.15s}.rc:nth-child(4){animation-delay:.2s}
+.rc:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.rimg{height:190px;display:flex;align-items:center;justify-content:center;font-size:66px;position:relative;overflow:hidden}
+.rimg-ov{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='3' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/svg%3E")}
+.rbody{padding:22px}
+.rbody h3{font-size:17px;font-weight:800;color:var(--text);margin-bottom:8px}
+.rbody p{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:14px}
+.rtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rtag{background:var(--surface2);color:var(--text2);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border)}
+.rrating{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px}
+.ractions{display:flex;gap:10px}
+</style>
+</head>
+<body>
+
+<div id="toast-area"></div>
+
+<!-- Notification Panel -->
+<div class="notif-panel" id="notifPanel">
+  <div class="np-head"><h4>🔔 Notifications</h4><button class="modal-close" onclick="toggleNotif()">✕</button></div>
+  <div id="notif-list">
+    <div class="ne"><div class="ne-icon" style="background:#e8faef">♻️</div><div style="flex:1"><div class="ne-text">Request processing started at GreenTech.</div><div class="ne-time">2 min ago</div></div><div class="ne-dot"></div></div>
+    <div class="ne"><div class="ne-icon" style="background:#fff8e6">🚛</div><div style="flex:1"><div class="ne-text">Your e-waste is in transit.</div><div class="ne-time">1 hr ago</div></div><div class="ne-dot"></div></div>
+    <div class="ne"><div class="ne-icon" style="background:#ffeaea">⚠️</div><div style="flex:1"><div class="ne-text">Payment pending on one request.</div><div class="ne-time">2 days ago</div></div></div>
+  </div>
+</div>
+
+<!-- Request Detail Modal -->
+<div class="modal-overlay" id="reqModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Request Details</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:10px;margin-top:24px">
+      <button class="btn btn-primary" onclick="closeModal();goTo('tracking')">🚛 Track This</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LOGIN / REGISTER ═══ -->
+<div id="page-login" class="page active">
+  <div class="l-circles"><span></span><span></span><span></span></div>
+  <div class="lcard">
+    <div class="ll">
+      <div class="l-brand"><div class="ic">♻️</div><span>EcoTrack</span></div>
+      <div class="l-tag"><h2>Smarter E-Waste.<br>Greener Planet.</h2><p>Manage the full lifecycle of electronic waste — from collection to certified recycling.</p></div>
+      <div class="l-feats">
+        <div class="l-feat"><span>🚛 Real-time collection tracking</span></div>
+        <div class="l-feat"><span>🏭 Certified recycling centers</span></div>
+        <div class="l-feat"><span>📊 Analytics & environmental impact</span></div>
+      </div>
+    </div>
+    <div class="lr">
+      <h3>Welcome to EcoTrack</h3>
+      <p class="sub">Sign in or create your account</p>
+      <div class="tab-btns">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <div class="fg"><label>Email address</label><input type="email" id="le" placeholder="admin@ecotrack.in" value="admin@ecotrack.in"><div class="err">Invalid email</div></div>
+        <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="••••••••" value="password"><div class="err">Password required</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);cursor:pointer"><input type="checkbox" checked> Remember me</label>
+          <a style="font-size:13px;color:var(--g3);font-weight:600;cursor:pointer" onclick="toast('Password reset email sent','📧')">Forgot password?</a>
+        </div>
+        <button class="btn-login" id="login-btn" onclick="doLogin()">Sign In →</button>
+        <p style="text-align:center;margin-top:14px;font-size:12px;color:var(--text3)">Demo: admin@ecotrack.in / password</p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="form-register" style="display:none">
+        <div class="fg"><label>Full Name</label><input type="text" id="rn" placeholder="Your name"><div class="err">Name required</div></div>
+        <div class="fg"><label>Email address</label><input type="email" id="re" placeholder="you@email.com"><div class="err">Valid email required</div></div>
+        <div class="frow">
+          <div class="fg"><label>Password</label><input type="password" id="rp" placeholder="Min 6 characters"><div class="err">Min 6 chars</div></div>
+          <div class="fg"><label>Confirm Password</label><input type="password" id="rp2" placeholder="Repeat password"><div class="err">Passwords must match</div></div>
+        </div>
+        <button class="btn-login" id="register-btn" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="page-dashboard" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center">
+      <button class="nav-pill anav" onclick="goTo('dashboard')">Dashboard</button>
+      <button class="nav-pill" onclick="goTo('collection')">Collections</button>
+      <button class="nav-pill" onclick="goTo('tracking')">Tracking</button>
+      <button class="nav-pill" onclick="goTo('report')">Reports</button>
+      <button class="nav-pill" onclick="goTo('recycling')">Centers</button>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()"></button>
+      <button class="notif-btn" onclick="toggleNotif()">🔔<div class="notif-dot"></div></button>
+      <div class="user-chip"><div class="uav" id="dash-avatar">A</div><span id="dash-uname">Admin</span></div>
+      <button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+  <div class="dash-hero">
+    <div class="dh-inner">
+      <div><h1 id="dash-greeting">Welcome back! 👋</h1><p id="dash-date"></p></div>
+      <div class="dh-actions">
+        <button class="btn btn-accent" onclick="goTo('upload')">+ Submit E-Waste</button>
+        <button class="btn" style="background:rgba(255,255,255,.12);color:white" onclick="goTo('report')">View Reports</button>
+      </div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="stats-grid">
+      <div class="stat-card" onclick="goTo('collection')">
+        <div class="stat-top"><div class="stat-icon" style="background:#e8faef">♻️</div><span class="stat-trend">Live</span></div>
+        <h4>Items Collected</h4><div class="stat-val" id="s-collected">—</div><div class="stat-sub">Total kg from your requests</div>
+      </div>
+      <div class="stat-card" onclick="goTo('recycling')">
+        <div class="stat-top"><div class="stat-icon" style="background:#e6f0ff">💾</div><span class="stat-trend">Live</span></div>
+        <h4>Items Recycled</h4><div class="stat-val" id="s-recycled">—</div><div class="stat-sub">Completed requests</div>
+      </div>
+      <div class="stat-card" onclick="goTo('collection')">
+        <div class="stat-top"><div class="stat-icon" style="background:#fff8e6">📋</div><span class="stat-trend">Live</span></div>
+        <h4>Total Requests</h4><div class="stat-val" id="s-requests">—</div><div class="stat-sub">All submission records</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:#ffeaea">⏳</div><span class="stat-trend">Live</span></div>
+        <h4>Pending</h4><div class="stat-val" id="s-pending">—</div><div class="stat-sub">Awaiting pickup</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>Quick Navigation</h3></div>
+        <div class="qni" onclick="goTo('tracking')"><div class="qni-l"><div class="qni-icon">🚛</div><div><div class="qni-label">Track E-Waste</div><div class="qni-meta">Active shipments</div></div></div><span style="color:var(--text3);font-size:13px">→</span></div>
+        <div class="qni" onclick="goTo('report')"><div class="qni-l"><div class="qni-icon">📊</div><div><div class="qni-label">Reports & Analytics</div><div class="qni-meta">Updated live</div></div></div><span style="color:var(--text3);font-size:13px">→</span></div>
+        <div class="qni" onclick="goTo('recycling')"><div class="qni-l"><div class="qni-icon">🏭</div><div><div class="qni-label">Recycling Centers</div><div class="qni-meta">4 certified centers</div></div></div><span style="color:var(--text3);font-size:13px">→</span></div>
+        <div class="qni" onclick="goTo('collection')"><div class="qni-l"><div class="qni-icon">📦</div><div><div class="qni-label">Collection Requests</div><div class="qni-meta" id="qni-pending">—</div></div></div><span style="color:var(--text3);font-size:13px">→</span></div>
+        <div class="qni" onclick="goTo('upload')"><div class="qni-l"><div class="qni-icon">➕</div><div><div class="qni-label">Submit New E-Waste</div><div class="qni-meta">Add devices for pickup</div></div></div><span style="color:var(--text3);font-size:13px">→</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Processing Status</h3></div>
+        <canvas id="dashDonut" height="190"></canvas>
+      </div>
+    </div>
+    <div class="dash-grid2">
+      <div class="panel" style="animation-delay:.4s">
+        <div class="panel-head"><h3>Recent Activity</h3></div>
+        <div id="dash-activity"><div style="color:var(--text3);font-size:13px">Loading…</div></div>
+      </div>
+      <div class="panel" style="animation-delay:.45s">
+        <div class="panel-head"><h3>Monthly Goals</h3></div>
+        <div class="pbar-wrap"><div class="pbar-top"><span>Collection Target</span><strong>83%</strong></div><div class="pbar"><div class="pbar-fill" style="width:83%"></div></div><div class="pbar-sub">1,037 / 1,250 kg</div></div>
+        <div class="pbar-wrap"><div class="pbar-top"><span>Recycling Target</span><strong id="recycle-pct">—</strong></div><div class="pbar"><div class="pbar-fill" id="recycle-bar" style="width:0%"></div></div><div class="pbar-sub" id="recycle-sub">Loading…</div></div>
+        <div class="pbar-wrap"><div class="pbar-top"><span>User Onboarding</span><strong>94%</strong></div><div class="pbar"><div class="pbar-fill" style="width:94%"></div></div><div class="pbar-sub">301 / 320 users</div></div>
+      </div>
+      <div class="panel" style="animation-delay:.5s">
+        <div class="panel-head"><h3>Environmental Impact</h3></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="background:var(--surface2);border-radius:12px;padding:14px;border:1px solid var(--border);text-align:center"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g3)" id="eco-co2">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px">CO₂ emissions prevented</div></div>
+          <div style="background:var(--surface2);border-radius:12px;padding:14px;border:1px solid var(--border);text-align:center"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g3)" id="eco-metals">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Rare metals recovered</div></div>
+          <div style="background:var(--surface2);border-radius:12px;padding:14px;border:1px solid var(--border);text-align:center"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g3)" id="eco-trees">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Trees equivalent saved</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COLLECTION ═══ -->
+<div id="page-collection" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center"><button class="nav-pill" onclick="goTo('dashboard')">Dashboard</button><button class="nav-pill anav">Collections</button><button class="nav-pill" onclick="goTo('tracking')">Tracking</button></div>
+    <div class="nav-right"><button class="theme-toggle" onclick="toggleTheme()"></button><button class="notif-btn" onclick="toggleNotif()">🔔<div class="notif-dot"></div></button><button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </nav>
+  <div class="page-hero"><h1>📦 Collection Requests</h1><p>Manage all your e-waste pickup and collection requests</p></div>
+  <div class="sec-body">
+    <div class="toolbar">
+      <div class="search-box"><span>🔍</span><input type="text" placeholder="Search by device, location…" id="csearch" oninput="loadRequests()"></div>
+      <div class="fchip-row">
+        <button class="fchip act" onclick="setFilter('all',this)">All</button>
+        <button class="fchip" onclick="setFilter('pending',this)">Pending</button>
+        <button class="fchip" onclick="setFilter('complete',this)">Complete</button>
+        <button class="fchip" onclick="setFilter('payment',this)">Payment</button>
+        <button class="fchip" onclick="setFilter('transit',this)">In Transit</button>
+      </div>
+      <button class="btn btn-primary" onclick="goTo('upload')">+ New Request</button>
+    </div>
+    <div class="twrap">
+      <div class="thead-row"><h3>All Requests <span id="rowcount" style="color:var(--text3);font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;margin-left:8px"></span></h3><button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button></div>
+      <div id="req-table-wrap">
+        <table><thead><tr><th>Request ID</th><th>Device</th><th>Date</th><th>Status</th><th>Location</th><th>Qty</th><th>Weight</th><th>Actions</th></tr></thead>
+        <tbody id="ctable"><tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)"><div class="spinner spinner-dark" style="margin:auto"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ UPLOAD ═══ -->
+<div id="page-upload" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center"><button class="nav-pill" onclick="goTo('dashboard')">← Dashboard</button></div>
+    <div class="nav-right"><button class="theme-toggle" onclick="toggleTheme()"></button><button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </nav>
+  <div class="page-hero"><h1>➕ Submit E-Waste</h1><p>Register devices for responsible recycling pickup</p></div>
+  <div class="sec-body">
+    <div class="ucon">
+      <div class="upanel">
+        <h2>Device Registration</h2>
+        <p class="sub">Fill in the details of the electronic devices you want to submit.</p>
+        <div class="psteps">
+          <div class="ps"><div class="ps-c done">✓</div><label class="act">Details</label></div>
+          <div class="ps-line done"></div>
+          <div class="ps"><div class="ps-c act">2</div><label class="act">Location</label></div>
+          <div class="ps-line"></div>
+          <div class="ps"><div class="ps-c">3</div><label>Confirm</label></div>
+        </div>
+        <div class="frow">
+          <div class="fg" id="fg-dtype"><label>Device Type *</label><input type="text" id="dtype" placeholder="e.g. Laptop, Phone, Battery"><div class="err">Device type is required</div></div>
+          <div class="fg"><label>Brand / Model</label><input type="text" id="dbrand" placeholder="e.g. Dell Inspiron 15"></div>
+        </div>
+        <div class="frow">
+          <div class="fg" id="fg-dqty"><label>Quantity *</label><select id="dqty"><option value="">Select quantity</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10+</option></select><div class="err">Select quantity</div></div>
+          <div class="fg"><label>Condition</label><select id="dcond"><option value="">Select condition</option><option>Working</option><option>Not Working</option><option>Partially Working</option></select></div>
+        </div>
+        <div class="fg" id="fg-dloc"><label>Pickup Location *</label><select id="dloc"><option value="">Select city</option><option>Pune</option><option>Mumbai</option><option>Delhi</option><option>Bengaluru</option></select><div class="err">Select a location</div></div>
+        <div class="fg"><label>Additional Notes</label><textarea id="dnotes" rows="3" placeholder="Any special handling instructions…" style="resize:vertical" oninput="updateCC()" maxlength="200"></textarea><div class="ccount"><span id="cc">0</span> / 200</div></div>
+        <div class="fg">
+          <label>Upload Photo (optional)</label>
+          <div class="drop-zone" id="dz" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+            <input type="file" id="photoFile" accept="image/*" onchange="handleFileSelect(this)">
+            <div class="drop-icon">📷</div>
+            <p><span>Click to upload</span> or drag & drop</p>
+            <small>PNG, JPG, WEBP — max 10 MB</small>
+          </div>
+          <div class="photo-preview" id="photoPreview"><img id="previewImg" src="" alt="Preview"></div>
+        </div>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-ghost" onclick="goTo('dashboard')">Cancel</button>
+          <button class="btn btn-primary btn-lg" id="submit-btn" style="flex:1;justify-content:center" onclick="doSubmit()">Submit E-Waste ♻️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TRACKING ═══ -->
+<div id="page-tracking" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center"><button class="nav-pill" onclick="goTo('dashboard')">Dashboard</button><button class="nav-pill anav">Tracking</button></div>
+    <div class="nav-right"><button class="theme-toggle" onclick="toggleTheme()"></button><button class="notif-btn" onclick="toggleNotif()">🔔<div class="notif-dot"></div></button><button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </nav>
+  <div class="page-hero"><h1>🚛 Track Your E-Waste</h1><p id="track-subtitle">Select a request from Collections to track it</p></div>
+  <div class="sec-body">
+    <div class="twrp">
+      <div class="tpanel">
+        <div class="steps-bar">
+          <div class="spbar" style="width:50%"></div>
+          <div class="sn"><div class="sb done">✓</div><div class="sl done">Pickup<br>Scheduled</div></div>
+          <div class="sn"><div class="sb done">✓</div><div class="sl done">In Transit</div></div>
+          <div class="sn"><div class="sb now">⚙</div><div class="sl now">Processing</div></div>
+          <div class="sn"><div class="sb wait">♻</div><div class="sl">Recycled</div></div>
+        </div>
+        <div class="mcard">
+          <div class="truck-path"><div class="mnode"></div><div class="mline"><div class="truck-icon">🚛</div></div><div class="mnode dest"></div></div>
+          <div class="mlabel">Pickup Location → Recycling Facility</div>
+          <div style="font-size:12px;color:var(--text3)">Est. completion: 2–3 business days</div>
+        </div>
+        <div class="tmeta" id="track-meta">
+          <div class="tmi"><label>Request ID</label><p id="tr-id">—</p></div>
+          <div class="tmi"><label>Device Type</label><p id="tr-device">—</p></div>
+          <div class="tmi"><label>Status</label><p id="tr-status" style="color:var(--g3)">—</p></div>
+          <div class="tmi"><label>Pickup Location</label><p id="tr-loc">—</p></div>
+          <div class="tmi"><label>Destination</label><p>GreenTech Recycling</p></div>
+          <div class="tmi"><label>Submitted</label><p id="tr-date">—</p></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:22px">
+          <button class="btn btn-primary" onclick="toast('Live updates enabled','🔔')">🔔 Subscribe</button>
+          <button class="btn btn-ghost" onclick="goTo('collection')">← All Requests</button>
+          <button class="btn btn-ghost" onclick="toast('Report downloaded','📄')">Download Report</button>
+        </div>
+      </div>
+      <div class="tpanel">
+        <div class="panel-head"><h3>Activity Timeline</h3></div>
+        <div class="act-item"><div class="act-dot" style="background:var(--g4)"></div><div><div class="act-text"><strong>Processing started</strong> — GreenTech Recycling, Pune</div><div class="act-time">Today, 09:41 AM</div></div></div>
+        <div class="act-item"><div class="act-dot" style="background:var(--accent)"></div><div><div class="act-text"><strong>Arrived at facility</strong> — Weight confirmed</div><div class="act-time">Today, 08:15 AM</div></div></div>
+        <div class="act-item"><div class="act-dot" style="background:#7a9cf0"></div><div><div class="act-text"><strong>In Transit</strong> — Vehicle dispatched</div><div class="act-time">Yesterday, 11:30 PM</div></div></div>
+        <div class="act-item"><div class="act-dot" style="background:var(--g4)"></div><div><div class="act-text"><strong>Pickup Confirmed</strong></div><div class="act-time" id="tr-pickup-time">—</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REPORT ═══ -->
+<div id="page-report" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center"><button class="nav-pill" onclick="goTo('dashboard')">Dashboard</button><button class="nav-pill anav">Reports</button></div>
+    <div class="nav-right"><button class="theme-toggle" onclick="toggleTheme()"></button><button class="btn btn-primary btn-sm" onclick="toast('Report exported!','📊')">Export PDF</button><button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </nav>
+  <div class="page-hero"><h1>📊 Reports & Analytics</h1><p>Environmental impact and e-waste statistics overview</p></div>
+  <div class="sec-body">
+    <div class="rgrid">
+      <div class="cpanel"><h3>Monthly Collection Volume</h3><p class="sub">Kilograms collected per month — 2025</p><canvas id="barChart" height="180"></canvas></div>
+      <div class="cpanel"><h3>By Device Category</h3><p class="sub">Breakdown of device types</p>
+        <div class="kpi-row">
+          <div class="kpi-item"><label>Laptops</label><div class="kpi-track"><div class="kpi-fill" style="width:0%" data-w="72"></div></div><span class="kpi-pct">72%</span></div>
+          <div class="kpi-item"><label>Phones</label><div class="kpi-track"><div class="kpi-fill" style="width:0%" data-w="55"></div></div><span class="kpi-pct">55%</span></div>
+          <div class="kpi-item"><label>Batteries</label><div class="kpi-track"><div class="kpi-fill" style="width:0%" data-w="38"></div></div><span class="kpi-pct">38%</span></div>
+          <div class="kpi-item"><label>Monitors</label><div class="kpi-track"><div class="kpi-fill" style="width:0%" data-w="24"></div></div><span class="kpi-pct">24%</span></div>
+          <div class="kpi-item"><label>Others</label><div class="kpi-track"><div class="kpi-fill" style="width:0%" data-w="18"></div></div><span class="kpi-pct">18%</span></div>
+        </div>
+        <canvas id="doughnutR" height="120" style="margin-top:20px"></canvas>
+      </div>
+    </div>
+    <div class="rgrid2">
+      <div class="cpanel"><h3>Recycling Trend</h3><p class="sub">Collected vs recycled — last 6 months</p><canvas id="lineChart" height="170"></canvas></div>
+      <div class="cpanel"><h3>Environmental Impact</h3><p class="sub">Positive outcomes this year</p>
+        <div class="igrid">
+          <div class="icard"><div class="ival" id="ri-co2">—</div><div class="ilabel">CO₂ Prevented</div></div>
+          <div class="icard"><div class="ival" id="ri-metals">—</div><div class="ilabel">Metals Recovered</div></div>
+          <div class="icard"><div class="ival" id="ri-trees">—</div><div class="ilabel">Trees Equivalent</div></div>
+          <div class="icard"><div class="ival" id="ri-kg">—</div><div class="ilabel">Waste Diverted</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RECYCLING ═══ -->
+<div id="page-recycling" class="page">
+  <nav class="navbar">
+    <div class="nav-brand" onclick="goTo('dashboard')"><div class="nav-logo">♻️</div><span class="nav-brand-name">EcoTrack</span></div>
+    <div class="nav-center"><button class="nav-pill" onclick="goTo('dashboard')">Dashboard</button><button class="nav-pill anav">Centers</button></div>
+    <div class="nav-right"><button class="theme-toggle" onclick="toggleTheme()"></button><button class="btn btn-ghost btn-sm" onclick="toast('Map view coming soon','🗺')">🗺 View Map</button><button class="btn btn-danger btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </nav>
+  <div class="page-hero"><h1>🏭 Recycling Centers</h1><p>Certified e-waste processing facilities across India</p></div>
+  <div class="sec-body">
+    <div class="rg">
+      <div class="rc"><div class="rimg" style="background:linear-gradient(135deg,#0a4d20,#1a8a3e)"><div class="rimg-ov"></div>🏭</div><div class="rbody"><h3>GreenTech Recycling</h3><div class="rrating">★★★★★ <span style="color:var(--text2);font-weight:400">4.8 (312 reviews)</span></div><div class="rtags"><span class="rtag">📍 Pune</span><span class="rtag">✅ ISO Certified</span><span class="rtag">🔋 Batteries</span><span class="rtag">💻 Electronics</span></div><p>Modern e-waste facility safely collecting, sorting, and processing electronics. Capacity: 500 kg/day.</p><div class="ractions"><button class="btn btn-primary btn-sm" onclick="toast('Details loading…','🏭')">View Details</button><button class="btn btn-ghost btn-sm" onclick="toast('Opening maps…','📍')">Directions</button><button class="btn btn-ghost btn-sm" onclick="goTo('upload');toast('Center pre-selected','✅')">Submit Here</button></div></div></div>
+      <div class="rc"><div class="rimg" style="background:linear-gradient(135deg,#0a2a4d,#1a4a8a)"><div class="rimg-ov"></div>♻️</div><div class="rbody"><h3>EcoCycle Facility</h3><div class="rrating">★★★★☆ <span style="color:var(--text2);font-weight:400">4.6 (180 reviews)</span></div><div class="rtags"><span class="rtag">📍 Mumbai</span><span class="rtag">✅ ISO Certified</span><span class="rtag">📱 Phones</span><span class="rtag">🖥 Monitors</span></div><p>Smart recycling center managing e-waste via tracking systems. Capacity: 350 kg/day.</p><div class="ractions"><button class="btn btn-primary btn-sm" onclick="toast('Details loading…','♻️')">View Details</button><button class="btn btn-ghost btn-sm" onclick="toast('Opening maps…','📍')">Directions</button></div></div></div>
+      <div class="rc"><div class="rimg" style="background:linear-gradient(135deg,#2a0a4d,#5a1a8a)"><div class="rimg-ov"></div>🔋</div><div class="rbody"><h3>CleanCircuit Labs</h3><div class="rrating">★★★★☆ <span style="color:var(--text2);font-weight:400">4.5 (96 reviews)</span></div><div class="rtags"><span class="rtag">📍 Delhi</span><span class="rtag">✅ ISO Certified</span><span class="rtag">🔋 Batteries</span><span class="rtag">🔌 Circuits</span></div><p>Cutting-edge extraction tech for circuit boards and batteries. Capacity: 280 kg/day.</p><div class="ractions"><button class="btn btn-primary btn-sm" onclick="toast('Details loading…','🔋')">View Details</button><button class="btn btn-ghost btn-sm" onclick="toast('Opening maps…','📍')">Directions</button></div></div></div>
+      <div class="rc"><div class="rimg" style="background:linear-gradient(135deg,#4d2a0a,#8a5a1a)"><div class="rimg-ov"></div>💻</div><div class="rbody"><h3>ReNew Electronics Hub</h3><div class="rrating">★★★★★ <span style="color:var(--text2);font-weight:400">4.7 (245 reviews)</span></div><div class="rtags"><span class="rtag">📍 Bengaluru</span><span class="rtag">✅ ISO Certified</span><span class="rtag">💻 Laptops</span><span class="rtag">🔄 Refurbishment</span></div><p>India's largest refurbishment centre with certified repair and harvesting programs. Capacity: 600 kg/day.</p><div class="ractions"><button class="btn btn-primary btn-sm" onclick="toast('Details loading…','💻')">View Details</button><button class="btn btn-ghost btn-sm" onclick="toast('Opening maps…','📍')">Directions</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ JAVASCRIPT ════════════════ -->
+<script>
+const API = 'http://localhost:5000/api';
+let TOKEN = localStorage.getItem('et_token') || '';
+let USER  = JSON.parse(localStorage.getItem('et_user') || 'null');
+let dark  = false, cFilter = 'all', cinit = {};
+let currentTrackReq = null;
+
+/* ── API helper ── */
+async function api(method, path, body=null, isFile=false) {
+  const opts = {
+    method,
+    headers: { 'Authorization': `Bearer ${TOKEN}` }
+  };
+  if (body && !isFile) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  } else if (isFile) {
+    opts.body = body; // FormData
+  }
+  try {
+    const r = await fetch(API + path, opts);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  } catch(e) {
+    if (e.message.includes('fetch')) throw new Error('Cannot connect to server. Is the backend running?');
+    throw e;
+  }
+}
+
+/* ── Router ── */
+function goTo(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo(0,0);
+  document.getElementById('notifPanel').classList.remove('open');
+  if (p === 'dashboard') loadDashboard();
+  if (p === 'collection') loadRequests();
+  if (p === 'report') { initReport(); setTimeout(animKPI, 300); }
+}
+
+/* ── Auth tabs ── */
+function switchTab(t) {
+  document.getElementById('form-login').style.display    = t==='login'    ? '' : 'none';
+  document.getElementById('form-register').style.display = t==='register' ? '' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-register').classList.toggle('active', t==='register');
+}
+
+/* ── Login ── */
+async function doLogin() {
+  const email = document.getElementById('le').value.trim();
+  const pw    = document.getElementById('lp').value;
+  if (!email || !pw) { toast('Fill in all fields','⚠️','error'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Signing in…';
+  try {
+    const data = await api('POST', '/auth/login', { email, password: pw });
+    TOKEN = data.token; USER = data.user;
+    localStorage.setItem('et_token', TOKEN);
+    localStorage.setItem('et_user', JSON.stringify(USER));
+    toast(`Welcome back, ${USER.name}! 👋`, '✅');
+    goTo('dashboard');
+  } catch(e) {
+    toast(e.message, '❌', 'error');
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Sign In →';
+  }
+}
+
+/* ── Register ── */
+async function doRegister() {
+  const name  = document.getElementById('rn').value.trim();
+  const email = document.getElementById('re').value.trim();
+  const pw    = document.getElementById('rp').value;
+  const pw2   = document.getElementById('rp2').value;
+  if (!name)        { toast('Name is required','⚠️','error'); return; }
+  if (!email)       { toast('Email is required','⚠️','error'); return; }
+  if (pw.length<6)  { toast('Password must be 6+ characters','⚠️','error'); return; }
+  if (pw !== pw2)   { toast('Passwords do not match','⚠️','error'); return; }
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Creating…';
+  try {
+    const data = await api('POST', '/auth/register', { name, email, password: pw });
+    TOKEN = data.token; USER = data.user;
+    localStorage.setItem('et_token', TOKEN);
+    localStorage.setItem('et_user', JSON.stringify(USER));
+    toast(`Account created! Welcome, ${USER.name}! 🎉`, '✅');
+    goTo('dashboard');
+  } catch(e) {
+    toast(e.message, '❌', 'error');
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Create Account →';
+  }
+}
+
+/* ── Logout ── */
+async function doLogout() {
+  try { await api('POST', '/auth/logout'); } catch(e) {}
+  TOKEN = ''; USER = null;
+  localStorage.removeItem('et_token');
+  localStorage.removeItem('et_user');
+  toast('Signed out', '👋');
+  setTimeout(() => goTo('login'), 600);
+}
+
+/* ── Dashboard ── */
+async function loadDashboard() {
+  if (!USER) return;
+  // Update user info in navbar
+  const name = USER.name || 'User';
+  document.getElementById('dash-greeting').textContent = `Welcome back, ${name} 👋`;
+  document.getElementById('dash-uname').textContent = name;
+  document.getElementById('dash-avatar').textContent = name[0].toUpperCase();
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  try {
+    const s = await api('GET', '/stats');
+    // Animate stat cards
+    animateNum('s-collected', s.kg_collected, ' kg');
+    animateNum('s-recycled', s.items_recycled);
+    animateNum('s-requests', s.total_requests);
+    animateNum('s-pending', s.pending);
+
+    document.getElementById('qni-pending').textContent = `${s.pending} pending`;
+
+    // Goals bar
+    const recycPct = s.total_requests > 0 ? Math.round((s.complete / s.total_requests)*100) : 0;
+    document.getElementById('recycle-pct').textContent = recycPct + '%';
+    document.getElementById('recycle-bar').style.width = recycPct + '%';
+    document.getElementById('recycle-sub').textContent = `${s.complete} / ${s.total_requests} completed`;
+
+    // Environmental impact (estimated from kg)
+    const kg = s.kg_collected || 0;
+    document.getElementById('eco-co2').textContent  = (kg * 1.92).toFixed(1) + ' kg';
+    document.getElementById('eco-metals').textContent = (kg * 0.144).toFixed(1) + ' kg';
+    document.getElementById('eco-trees').textContent = Math.round(kg * 0.027) + '';
+
+    // Donut chart
+    if (!cinit.dash) { initDash(s); cinit.dash = true; }
+
+    // Activity feed
+    const acts = await api('GET', '/activity?limit=4');
+    const feed = document.getElementById('dash-activity');
+    if (acts.length === 0) {
+      feed.innerHTML = '<div style="color:var(--text3);font-size:13px">No activity yet</div>';
+    } else {
+      feed.innerHTML = acts.map(a => `
+        <div class="act-item">
+          <div class="act-dot" style="background:var(--g4)"></div>
+          <div><div class="act-text">${escHtml(a.detail || a.action)}</div>
+          <div class="act-time">${timeAgo(a.created_at)}</div></div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    toast(e.message, '❌', 'error');
+  }
+}
+
+/* ── Load Requests ── */
+let cFilterVal = 'all';
+function setFilter(f, el) {
+  cFilterVal = f;
+  document.querySelectorAll('.fchip').forEach(c => c.classList.remove('act'));
+  el.classList.add('act');
+  loadRequests();
+}
+
+async function loadRequests() {
+  const search = document.getElementById('csearch')?.value || '';
+  const params = new URLSearchParams();
+  if (cFilterVal !== 'all') params.set('status', cFilterVal);
+  if (search) params.set('search', search);
+  const tbody = document.getElementById('ctable');
+  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)"><div class="spinner spinner-dark" style="margin:auto"></div></td></tr>`;
+  try {
+    const rows = await api('GET', `/requests?${params}`);
+    document.getElementById('rowcount').textContent = `(${rows.length})`;
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="ei">📭</div><p>No requests found</p></div></td></tr>`;
+      return;
+    }
+    const statusMap = {pending:'<span class="badge bp">Pending</span>',complete:'<span class="badge bc">Complete</span>',payment:'<span class="badge bpay">Payment Due</span>',transit:'<span class="badge bt">In Transit</span>'};
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="row-id">#${r.id}</span></td>
+        <td>${escHtml(r.device_type)}</td>
+        <td>${fmtDate(r.created_at)}</td>
+        <td>${statusMap[r.status] || `<span class="badge">${r.status}</span>`}</td>
+        <td>📍 ${escHtml(r.location)}</td>
+        <td>${escHtml(r.quantity)}</td>
+        <td>${r.weight_kg ? r.weight_kg+' kg' : '—'}</td>
+        <td style="display:flex;gap:7px">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('${r.id}')">View</button>
+          ${r.status!=='complete' ? `<button class="btn btn-primary btn-sm" onclick="trackRequest('${r.id}')">Track</button>` : `<button class="btn btn-ghost btn-sm" onclick="toast('Certificate downloaded','📄')">Certificate</button>`}
+          ${r.status==='payment' ? `<button class="btn btn-accent btn-sm" onclick="toast('Redirecting to payment…','💳','warn')">Pay Now</button>` : ''}
+        </td>
+      </tr>`).join('');
+  } catch(e) {
+    toast(e.message, '❌', 'error');
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">Failed to load. Check backend.</td></tr>`;
+  }
+}
+
+/* ── Open Modal ── */
+async function openModal(rid) {
+  try {
+    const r = await api('GET', `/requests/${rid}`);
+    const statusMap = {pending:'Pending',complete:'Complete ✅',payment:'Payment Due 💳',transit:'In Transit 🚛'};
+    const photoHtml = r.photo_url ? `<img src="http://localhost:5000${r.photo_url}" style="width:100%;border-radius:8px;margin-top:8px">` : '';
+    document.getElementById('modal-body').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border)"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);font-weight:700;margin-bottom:5px">Request ID</div><div style="font-size:15px;font-weight:700;color:var(--g3)">#${r.id}</div></div>
+        <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border)"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);font-weight:700;margin-bottom:5px">Status</div><div style="font-size:15px;font-weight:700">${statusMap[r.status]||r.status}</div></div>
+        <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border)"><div style="font-size:10px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:5px">Device</div><div style="font-size:15px;font-weight:600">${escHtml(r.device_type)} × ${r.quantity}</div></div>
+        <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border)"><div style="font-size:10px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:5px">Location</div><div style="font-size:15px;font-weight:600">📍 ${escHtml(r.location)}</div></div>
+        <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid var(--border);grid-column:span 2"><div style="font-size:10px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:5px">Submitted</div><div style="font-size:14px;font-weight:600">${fmtDate(r.created_at)}</div>${r.notes?`<div style="font-size:13px;color:var(--text2);margin-top:6px">${escHtml(r.notes)}</div>`:''}</div>
+      </div>
+      ${photoHtml}`;
+    document.getElementById('reqModal').classList.add('open');
+  } catch(e) { toast(e.message,'❌','error'); }
+}
+function closeModal() { document.getElementById('reqModal').classList.remove('open'); }
+document.getElementById('reqModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+/* ── Track a specific request ── */
+async function trackRequest(rid) {
+  try {
+    const r = await api('GET', `/requests/${rid}`);
+    currentTrackReq = r;
+    document.getElementById('track-subtitle').textContent = `Request #${r.id} — ${r.status}`;
+    document.getElementById('tr-id').textContent     = '#' + r.id;
+    document.getElementById('tr-device').textContent = `${r.device_type} × ${r.quantity}`;
+    document.getElementById('tr-status').textContent = r.status;
+    document.getElementById('tr-loc').textContent    = r.location;
+    document.getElementById('tr-date').textContent   = fmtDate(r.created_at);
+    document.getElementById('tr-pickup-time').textContent = fmtDate(r.created_at);
+    goTo('tracking');
+  } catch(e) { toast(e.message,'❌','error'); }
+}
+
+/* ── Upload form ── */
+function updateCC() {
+  const v = document.getElementById('dnotes').value;
+  document.getElementById('cc').textContent = Math.min(v.length, 200);
+}
+function handleFileSelect(input) {
+  const file = input.files[0]; if (!file) return;
+  showPreview(file);
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dz').classList.remove('dragover');
+  const file = e.dataTransfer.files[0]; if (!file) return;
+  document.getElementById('photoFile').files = e.dataTransfer.files;
+  showPreview(file);
+}
+function showPreview(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('photoPreview').style.display = 'block';
+    toast('Photo ready to upload','📷');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function doSubmit() {
+  const dtype = document.getElementById('dtype').value.trim();
+  const dqty  = document.getElementById('dqty').value;
+  const dloc  = document.getElementById('dloc').value;
+
+  // Validate
+  let valid = true;
+  [['fg-dtype','dtype'],['fg-dqty','dqty'],['fg-dloc','dloc']].forEach(([fgId, fieldId]) => {
+    const fg = document.getElementById(fgId);
+    const val = document.getElementById(fieldId).value.trim();
+    fg.classList.toggle('has-error', !val);
+    if (!val) valid = false;
+  });
+  if (!valid) { toast('Please fill required fields','⚠️','error'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Submitting…';
+
+  try {
+    // 1. Upload photo if selected
+    let photoUrl = null;
+    const fileInput = document.getElementById('photoFile');
+    if (fileInput.files.length > 0) {
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      const up = await api('POST', '/upload', fd, true);
+      photoUrl = up.url;
+      toast('Photo uploaded ✓','📷');
+    }
+
+    // 2. Create request
+    await api('POST', '/requests', {
+      device_type: dtype,
+      brand_model: document.getElementById('dbrand').value.trim(),
+      quantity: dqty,
+      condition: document.getElementById('dcond').value,
+      location: dloc,
+      notes: document.getElementById('dnotes').value.trim(),
+      photo_url: photoUrl,
+    });
+
+    toast('E-waste submitted successfully! ✅','♻️');
+    // Reset form
+    ['dtype','dbrand','dnotes'].forEach(id => document.getElementById(id).value='');
+    ['dqty','dcond','dloc'].forEach(id => document.getElementById(id).selectedIndex=0);
+    document.getElementById('photoPreview').style.display='none';
+    document.getElementById('cc').textContent='0';
+    fileInput.value='';
+    setTimeout(() => goTo('collection'), 1000);
+  } catch(e) {
+    toast(e.message,'❌','error');
+  } finally {
+    btn.disabled = false; btn.innerHTML = 'Submit E-Waste ♻️';
+  }
+}
+
+/* ── CSV Export ── */
+async function exportCSV() {
+  try {
+    const rows = await api('GET', '/requests');
+    const cols = ['id','device_type','brand_model','quantity','condition','location','status','weight_kg','created_at'];
+    const csv  = [cols.join(','), ...rows.map(r => cols.map(c => `"${(r[c]||'').toString().replace(/"/g,'""')}"`).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'ecotrack-requests.csv';
+    a.click();
+    toast('CSV exported!','📊');
+  } catch(e) { toast(e.message,'❌','error'); }
+}
+
+/* ── Theme ── */
+function toggleTheme() {
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  cinit = {};
+  toast(dark?'Dark mode on':'Light mode on', dark?'🌙':'☀️');
+}
+
+/* ── Notifications ── */
+function toggleNotif() { document.getElementById('notifPanel').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  const np = document.getElementById('notifPanel');
+  if (np.classList.contains('open') && !np.contains(e.target) && !e.target.closest('.notif-btn')) np.classList.remove('open');
+});
+
+/* ── Toast ── */
+function toast(msg, icon='✅', type='') {
+  const a = document.getElementById('toast-area'), t = document.createElement('div');
+  t.className = 'toast'+(type?' '+type:'');
+  t.innerHTML = `<span style="font-size:18px">${icon}</span>${msg}`;
+  a.appendChild(t);
+  setTimeout(() => { t.style.animation='toastOut .3s ease forwards'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+/* ── Dashboard donut ── */
+let ddInst = null;
+function initDash(s) {
+  setTimeout(() => {
+    const ctx = document.getElementById('dashDonut'); if(!ctx) return;
+    if(ddInst) ddInst.destroy();
+    const tc = dark?'#4a7a5a':'#8aaa95';
+    ddInst = new Chart(ctx, {type:'doughnut',data:{labels:['Recycled','In Transit','Pending','Payment'],datasets:[{data:[s.complete||0,s.in_transit||0,s.pending||0,s.payment_due||0],backgroundColor:['#2ecc6a','#f0c930','#a8f0c0','#7a9cf0'],borderWidth:0,hoverOffset:8}]},options:{cutout:'75%',plugins:{legend:{position:'bottom',labels:{font:{family:'Outfit',size:12},color:tc,padding:14}}},animation:{duration:1000}}});
+  }, 80);
+}
+
+/* ── Report charts ── */
+let bInst=null, lInst=null, drInst=null;
+function initReport() {
+  if(bInst) bInst.destroy(); if(lInst) lInst.destroy(); if(drInst) drInst.destroy();
+  setTimeout(()=>{
+    const gc=dark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)', tc=dark?'#4a7a5a':'#8aaa95';
+    const bc=document.getElementById('barChart');
+    if(bc){bInst=new Chart(bc,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],datasets:[{data:[420,520,480,630,560,490,650,440],backgroundColor:ctx=>{const v=ctx.parsed.y;return v>=600?'#2ecc6a':v>=500?'#1e8a3e':'#a8f0c0'},borderRadius:8,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:gc},ticks:{font:{family:'Outfit'},color:tc}},x:{grid:{display:false},ticks:{font:{family:'Outfit'},color:tc}}},animation:{duration:900}}})}
+    const lc=document.getElementById('lineChart');
+    if(lc){lInst=new Chart(lc,{type:'line',data:{labels:['Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Collected',data:[110,140,135,160,150,190],borderColor:'#2ecc6a',backgroundColor:'rgba(46,204,106,.08)',fill:true,tension:.4,pointBackgroundColor:'#2ecc6a',pointRadius:5,pointHoverRadius:8},{label:'Recycled',data:[80,120,110,140,120,160],borderColor:'#1e8a3e',backgroundColor:'rgba(30,138,62,.08)',fill:true,tension:.4,pointBackgroundColor:'#1e8a3e',pointRadius:5,pointHoverRadius:8}]},options:{plugins:{legend:{position:'top',labels:{font:{family:'Outfit',size:12},color:tc}}},scales:{y:{grid:{color:gc},ticks:{font:{family:'Outfit'},color:tc}},x:{grid:{display:false},ticks:{font:{family:'Outfit'},color:tc}}},animation:{duration:900}}})}
+    const dr=document.getElementById('doughnutR');
+    if(dr){drInst=new Chart(dr,{type:'doughnut',data:{labels:['Laptops','Phones','Batteries','Monitors','Others'],datasets:[{data:[72,55,38,24,18],backgroundColor:['#1e8a3e','#2ecc6a','#7eeaa8','#f0c930','#dce8df'],borderWidth:0,hoverOffset:6}]},options:{cutout:'60%',plugins:{legend:{position:'right',labels:{font:{family:'Outfit',size:11},color:tc,padding:10}}}}})}
+
+    // Load stats into impact cards
+    api('GET','/stats').then(s=>{
+      const kg = s.kg_collected||0;
+      document.getElementById('ri-co2').textContent    = (kg*1.92).toFixed(1)+' kg';
+      document.getElementById('ri-metals').textContent = (kg*.144).toFixed(1)+' kg';
+      document.getElementById('ri-trees').textContent  = Math.round(kg*.027)+'';
+      document.getElementById('ri-kg').textContent     = kg+' kg';
+    }).catch(()=>{});
+  }, 80);
+}
+
+function animKPI() { document.querySelectorAll('.kpi-fill[data-w]').forEach(b=>setTimeout(()=>{b.style.width=b.dataset.w+'%'},50)); }
+
+/* ── Utilities ── */
+function animateNum(id, target, suffix='') {
+  const el = document.getElementById(id); if(!el) return;
+  let cur=0; const step=Math.max(target/40,1);
+  const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=Math.round(cur).toLocaleString()+suffix;if(cur>=target)clearInterval(t);},35);
+}
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(d) { if(!d) return '—'; try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch{return d;} }
+function timeAgo(d) {
+  if(!d) return '';
+  const diff = (Date.now() - new Date(d+'Z').getTime())/1000;
+  if(diff<60) return 'Just now';
+  if(diff<3600) return Math.floor(diff/60)+' min ago';
+  if(diff<86400) return Math.floor(diff/3600)+' hr ago';
+  return Math.floor(diff/86400)+' days ago';
+}
+
+/* ── Boot ── */
+(function boot() {
+  if (TOKEN && USER) {
+    goTo('dashboard');
+  }
+})();
+</script>
+</body>
+</html>
